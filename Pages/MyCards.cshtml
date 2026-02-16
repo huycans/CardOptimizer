@@ -1,0 +1,120 @@
+@page
+@model MyCardsModel
+@{
+    ViewData["Title"] = "My Cards";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">💳 My Credit Cards</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Your Cards (@Model.UserCards.Count)</h4>
+                </div>
+                <div class="card-body">
+                    @if (!Model.UserCards.Any())
+                    {
+                        <p class="text-muted">You haven't added any cards yet. Add some cards below to get started!</p>
+                    }
+                    else
+                    {
+                        <div class="list-group">
+                            @foreach (var card in Model.UserCards)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">@card.Name</h5>
+                                        <small class="text-muted">@card.Bank.Name</small>
+                                        @if (!string.IsNullOrEmpty(card.Description))
+                                        {
+                                            <p class="mb-0 mt-2"><small>@card.Description</small></p>
+                                        }
+                                    </div>
+                                    <form method="post" asp-page-handler="RemoveCard">
+                                        <input type="hidden" name="cardId" value="@card.Id" />
+                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Remove this card?')">
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="text-center mb-4">
+                <a href="/" class="btn btn-primary">Back to Optimizer</a>
+                <a href="/Profile" class="btn btn-outline-secondary">Import/Export Profile</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Add a Card</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="AddCard">
+                        <div class="mb-3">
+                            <label asp-for="SelectedBankId" class="form-label">Bank</label>
+                            <select asp-for="SelectedBankId" class="form-select" id="bankSelect" onchange="filterCards()">
+                                <option value="0">-- Select Bank --</option>
+                                @foreach (var bank in Model.AvailableBanks)
+                                {
+                                    <option value="@bank.Id">@bank.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SelectedCardId" class="form-label">Card</label>
+                            <select asp-for="SelectedCardId" class="form-select" id="cardSelect">
+                                <option value="0">-- Select Card --</option>
+                                @foreach (var card in Model.AvailableCards)
+                                {
+                                    <option value="@card.Id" data-bank-id="@card.BankId" style="display:none;">
+                                        @card.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">Add Card</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterCards() {
+            var bankId = document.getElementById('bankSelect').value;
+            var cardSelect = document.getElementById('cardSelect');
+            var options = cardSelect.getElementsByTagName('option');
+
+            cardSelect.value = '0';
+
+            for (var i = 0; i < options.length; i++) {
+                var option = options[i];
+                if (option.value === '0') {
+                    option.style.display = 'block';
+                    continue;
+                }
+
+                var cardBankId = option.getAttribute('data-bank-id');
+                if (bankId === '0' || cardBankId === bankId) {
+                    option.style.display = 'block';
+                } else {
+                    option.style.display = 'none';
+                }
+            }
+        }
+    </script>
+}

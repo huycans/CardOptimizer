@@ -1,0 +1,87 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Card Optimizer";
+}
+
+<div class="container mt-4">
+    <div class="text-center mb-5">
+        <h1 class="display-4">💳 Credit Card Optimizer</h1>
+        <p class="lead">Find the best credit card for your purchase</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            @if (Model.UserCardCount == 0)
+            {
+                <div class="alert alert-warning" role="alert">
+                    <h4 class="alert-heading">No cards added yet!</h4>
+                    <p>Please <a href="/MyCards" class="alert-link">add some credit cards</a> to get started.</p>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">You have @Model.UserCardCount card(s) in your wallet</h5>
+                        
+                        <form method="post">
+                            <div class="mb-4">
+                                <label asp-for="SelectedCategory" class="form-label fs-5">What are you buying?</label>
+                                <select asp-for="SelectedCategory" class="form-select form-select-lg" asp-items="Html.GetEnumSelectList<CardOptimizer.Models.PurchaseCategory>()">
+                                    <option value="">-- Select a category --</option>
+                                </select>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">Find Best Card</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                @if (Model.Result != null)
+                {
+                    <div class="card shadow mt-4">
+                        <div class="card-body">
+                            @if (Model.Result.BestCard != null)
+                            {
+                                <h3 class="text-success mb-3">✓ Best Card to Use</h3>
+                                <div class="alert alert-success">
+                                    <h4>@Model.Result.BestCard.Name</h4>
+                                    <p class="mb-0"><strong>@Model.Result.Multiplier x</strong> rewards</p>
+                                    <small>@Model.Result.BestCard.Bank.Name</small>
+                                </div>
+                                <p class="lead">@Model.Result.Explanation</p>
+
+                                @if (Model.Result.AlternativeCards.Any())
+                                {
+                                    <hr />
+                                    <h5>Alternative Options:</h5>
+                                    <ul class="list-group">
+                                        @foreach (var alt in Model.Result.AlternativeCards)
+                                        {
+                                            <li class="list-group-item">
+                                                <strong>@alt.Card.Name</strong> - @alt.Multiplier x rewards
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <p class="mb-0">@Model.Result.Explanation</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+
+            <div class="text-center mt-4">
+                <a href="/MyCards" class="btn btn-outline-primary">Manage My Cards</a>
+            </div>
+        </div>
+    </div>
+</div>
