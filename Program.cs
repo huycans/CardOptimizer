@@ -10,9 +10,13 @@ builder.Services.AddRazorPages();
 // Add DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Add application services
 builder.Services.AddScoped<IRecommendationService, RecommendationService>();
+builder.Services.AddSingleton<RewardParserService>();
+builder.Services.AddScoped<ICardScraperService, CardRatingsScraperService>();
 
 // Add session support
 builder.Services.AddDistributedMemoryCache();

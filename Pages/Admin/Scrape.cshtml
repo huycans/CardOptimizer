@@ -1,0 +1,95 @@
+@page
+@model CardOptimizer.Pages.Admin.ScrapeModel
+@{
+    ViewData["Title"] = "Scrape Credit Cards";
+}
+
+<div class="container mt-4">
+    <h1><i class="bi bi-cloud-download"></i> Scrape Credit Card Data</h1>
+    <p class="text-muted">Fetches card reward data from CardRatings.com for the 7 supported banks.</p>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Scrape by Letter</h5>
+            <form method="post" asp-page-handler="ScrapeLetter">
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <select name="letter" class="form-select">
+                            @foreach (char c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+                            {
+                                <option value="@c">@c</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Scrape Letter
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Scrape All Cards (A–Z)</h5>
+            <p class="text-warning"><i class="bi bi-exclamation-triangle"></i> This may take several minutes.</p>
+            <form method="post" asp-page-handler="ScrapeAll">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-cloud-download-fill"></i> Scrape All
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Result != null)
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Scrape Results</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <div class="alert alert-success mb-0">
+                            <strong>@Model.Result.Added</strong> cards added
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-info mb-0">
+                            <strong>@Model.Result.Updated</strong> cards updated
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-secondary mb-0">
+                            <strong>@Model.Result.Skipped</strong> skipped
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Result.Errors.Any())
+                {
+                    <h6 class="text-danger">Errors</h6>
+                    <ul class="list-group mb-3">
+                        @foreach (var err in Model.Result.Errors)
+                        {
+                            <li class="list-group-item list-group-item-danger small">@err</li>
+                        }
+                    </ul>
+                }
+
+                @if (Model.Result.Log.Any())
+                {
+                    <h6>Activity Log</h6>
+                    <div class="bg-dark text-light p-3 rounded" style="max-height:400px;overflow-y:auto;font-family:monospace;font-size:0.8em;">
+                        @foreach (var line in Model.Result.Log)
+                        {
+                            <div>@line</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
