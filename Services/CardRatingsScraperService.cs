@@ -9,9 +9,18 @@ public class CardRatingsScraperService : ICardScraperService
 {
     private const string BaseUrl = "https://www.cardratings.com/credit-card-list.html";
 
+    // Only scrape letters where supported banks have cards
+    private static readonly HashSet<char> _allowedLetters = new()
+    {
+        'A', 'B', 'C', 'D', 'H', 'I', 'M', 'P', 'S', 'T', 'U', 'W'
+    };
+
+    public IReadOnlySet<char> AllowedLetters => _allowedLetters;
+
     private static readonly HashSet<string> SupportedBanks = new(StringComparer.OrdinalIgnoreCase)
     {
         "american express", "amex",
+        "bilt", "bilt rewards",
         "chase",
         "citi", "citibank",
         "capital one",
@@ -24,6 +33,8 @@ public class CardRatingsScraperService : ICardScraperService
     {
         ["american express"] = "American Express",
         ["amex"] = "American Express",
+        ["bilt"] = "Bilt",
+        ["bilt rewards"] = "Bilt",
         ["chase"] = "Chase",
         ["citi"] = "Citi",
         ["citibank"] = "Citi",
@@ -50,7 +61,7 @@ public class CardRatingsScraperService : ICardScraperService
     public async Task<ScrapeResult> ScrapeAllAsync(IProgress<string>? progress = null)
     {
         var total = new ScrapeResult();
-        foreach (char letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        foreach (char letter in AllowedLetters.OrderBy(c => c))
         {
             progress?.Report($"Scraping letter {letter}...");
             var result = await ScrapeLetterAsync(letter, progress);
@@ -66,65 +77,77 @@ public class CardRatingsScraperService : ICardScraperService
     public async Task<ScrapeResult> ScrapeLetterAsync(char letter, IProgress<string>? progress = null)
     {
         var result = new ScrapeResult();
-        var url = $"{BaseUrl}#div_{char.ToUpper(letter)}";
+        letter = char.ToUpper(letter);
 
+        if (!AllowedLetters.Contains(letter))
+        {
+            result.Log.Add($"[{letter}] Skipped — not in allowed letters list.");
+            return result;
+        }
+
+        var url = $"{BaseUrl}#div_{letter}";
+
+        List<ScrapedCardData> scraped = new();
         try
         {
-            var playwright = await Playwright.CreateAsync();
+            using var playwright = await Playwright.CreateAsync();
             await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
             var page = await browser.NewPageAsync();
-
-            progress?.Report($"Loading {url}");
-            await page.GotoAsync(url, new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 60000 });
-
-            // Wait for JS-rendered card blocks
             try
             {
-                await page.WaitForSelectorAsync(".CardDetails", new PageWaitForSelectorOptions { Timeout = 30000 });
-            }
-            catch
-            {
-                result.Log.Add($"[{letter}] No .CardDetails found — page may not have cards for this letter.");
-                return result;
-            }
+                progress?.Report($"Loading {url}");
+                await page.GotoAsync(url, new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 60000 });
 
-            var cards = await page.QuerySelectorAllAsync($"#div_{char.ToUpper(letter)} .CardDetails");
-            if (cards.Count == 0)
-                cards = await page.QuerySelectorAllAsync(".CardDetails");
-
-            progress?.Report($"[{letter}] Found {cards.Count} card blocks");
-
-            var scraped = new List<ScrapedCardData>();
-
-            foreach (var card in cards)
-            {
+                // Wait for JS-rendered card blocks
                 try
                 {
-                    var data = await ExtractCardDataAsync(card, url);
-                    if (data == null) continue;
-                    scraped.Add(data);
+                    await page.WaitForSelectorAsync(".CardDetails", new PageWaitForSelectorOptions { Timeout = 30000 });
                 }
-                catch (Exception ex)
+                catch
                 {
-                    result.Errors.Add($"Error extracting card: {ex.Message}");
+                    result.Log.Add($"[{letter}] No .CardDetails found — page may not have cards for this letter.");
+                    return result;
+                }
+
+                var cards = await page.QuerySelectorAllAsync($"#div_{letter} .CardDetails");
+                if (cards.Count == 0)
+                    cards = await page.QuerySelectorAllAsync(".CardDetails");
+
+                progress?.Report($"[{letter}] Found {cards.Count} card blocks");
+
+                foreach (var card in cards)
+                {
+                    try
+                    {
+                        var data = await ExtractCardDataAsync(card, url);
+                        if (data == null) continue;
+                        scraped.Add(data);
+                    }
+                    catch (Exception ex)
+                    {
+                        result.Errors.Add($"Error extracting card: {ex.Message}");
+                    }
                 }
             }
-
-            await browser.CloseAsync();
-
-            // Upsert into DB
-            var dbResult = await UpsertCardsAsync(scraped, progress);
-            result.Added += dbResult.Added;
-            result.Updated += dbResult.Updated;
-            result.Skipped += dbResult.Skipped;
-            result.Errors.AddRange(dbResult.Errors);
-            result.Log.AddRange(dbResult.Log);
+            finally
+            {
+                await page.CloseAsync();
+            }
         }
         catch (Exception ex)
         {
             result.Errors.Add($"[{letter}] Fatal error: {ex.Message}");
             _logger.LogError(ex, "Error scraping letter {Letter}", letter);
+            return result;
         }
+
+        // Upsert into DB (outside browser scope to free browser resources first)
+        var dbResult = await UpsertCardsAsync(scraped, progress);
+        result.Added += dbResult.Added;
+        result.Updated += dbResult.Updated;
+        result.Skipped += dbResult.Skipped;
+        result.Errors.AddRange(dbResult.Errors);
+        result.Log.AddRange(dbResult.Log);
 
         return result;
     }
@@ -178,14 +201,28 @@ public class CardRatingsScraperService : ICardScraperService
         {
             try
             {
-                // Upsert Bank
+                // Upsert Bank — handle concurrent insert race condition
                 var bank = await db.Banks.FirstOrDefaultAsync(b => b.Name == data.BankName);
                 if (bank == null)
                 {
-                    bank = new Bank { Name = data.BankName };
-                    db.Banks.Add(bank);
-                    await db.SaveChangesAsync();
-                    result.Log.Add($"Added bank: {bank.Name}");
+                    try
+                    {
+                        bank = new Bank { Name = data.BankName };
+                        db.Banks.Add(bank);
+                        await db.SaveChangesAsync();
+                        result.Log.Add($"Added bank: {bank.Name}");
+                    }
+                    catch (DbUpdateException)
+                    {
+                        // Another concurrent request inserted the bank — fetch the existing one
+                        db.ChangeTracker.Clear();
+                        bank = await db.Banks.FirstOrDefaultAsync(b => b.Name == data.BankName);
+                        if (bank == null)
+                        {
+                            result.Errors.Add($"Could not upsert bank '{data.BankName}'");
+                            continue;
+                        }
+                    }
                 }
 
                 // Upsert CreditCard
@@ -200,7 +237,13 @@ public class CardRatingsScraperService : ICardScraperService
                     db.CreditCards.Add(card);
                 }
 
-                card!.Description = data.Description;
+                if (card == null)
+                {
+                    result.Errors.Add($"Failed to create card '{data.CardName}'");
+                    continue;
+                }
+
+                card.Description = data.Description;
                 await db.SaveChangesAsync();
 
                 // Upsert RewardCategories — replace non-rotating ones from scrape

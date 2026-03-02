@@ -10,6 +10,7 @@ public class ScrapeModel : PageModel
     private readonly ILogger<ScrapeModel> _logger;
 
     public ScrapeResult? Result { get; private set; }
+    public IReadOnlySet<char> AllowedLetters { get; private set; } = new HashSet<char>();
 
     public ScrapeModel(ICardScraperService scraper, ILogger<ScrapeModel> logger)
     {
@@ -17,10 +18,14 @@ public class ScrapeModel : PageModel
         _logger = logger;
     }
 
-    public void OnGet() { }
+    public void OnGet()
+    {
+        AllowedLetters = _scraper.AllowedLetters;
+    }
 
     public async Task<IActionResult> OnPostScrapeLetterAsync(char letter)
     {
+        AllowedLetters = _scraper.AllowedLetters;
         _logger.LogInformation("Starting scrape for letter {Letter}", letter);
         var progress = new List<string>();
         Result = await _scraper.ScrapeLetterAsync(letter, new Progress<string>(msg => progress.Add(msg)));
@@ -30,6 +35,7 @@ public class ScrapeModel : PageModel
 
     public async Task<IActionResult> OnPostScrapeAllAsync()
     {
+        AllowedLetters = _scraper.AllowedLetters;
         _logger.LogInformation("Starting full scrape");
         var progress = new List<string>();
         Result = await _scraper.ScrapeAllAsync(new Progress<string>(msg => progress.Add(msg)));

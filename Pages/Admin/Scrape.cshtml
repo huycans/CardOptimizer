@@ -15,7 +15,7 @@
                 <div class="row g-2 align-items-center">
                     <div class="col-auto">
                         <select name="letter" class="form-select">
-                            @foreach (char c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+                            @foreach (char c in Model.AllowedLetters.OrderBy(c => c))
                             {
                                 <option value="@c">@c</option>
                             }

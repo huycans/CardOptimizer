@@ -27,6 +27,7 @@ public class ScrapeResult
 
 public interface ICardScraperService
 {
+    IReadOnlySet<char> AllowedLetters { get; }
     Task<ScrapeResult> ScrapeLetterAsync(char letter, IProgress<string>? progress = null);
     Task<ScrapeResult> ScrapeAllAsync(IProgress<string>? progress = null);
 }
