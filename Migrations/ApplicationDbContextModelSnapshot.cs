@@ -42,14 +42,6 @@ namespace CardOptimizer.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Banks");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            LogoUrl = "https://www.chase.com/etc/designs/chase-ux/images/chase-logo.svg",
-                            Name = "Chase"
-                        });
                 });
 
             modelBuilder.Entity("CardOptimizer.Models.CreditCard", b =>
@@ -64,8 +56,8 @@ namespace CardOptimizer.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -77,36 +69,6 @@ namespace CardOptimizer.Migrations
                     b.HasIndex("BankId");
 
                     b.ToTable("CreditCards");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            BankId = 1,
-                            Description = "5% cash back on rotating quarterly categories (up to $1,500), 5% on travel through Chase, 3% on dining and drugstores, 1% on everything else",
-                            Name = "Chase Freedom Flex"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            BankId = 1,
-                            Description = "1.5% cash back on all purchases, 3% on dining and drugstores, 5% on travel through Chase",
-                            Name = "Chase Freedom Unlimited"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            BankId = 1,
-                            Description = "3X points on dining, 3X on online grocery, 3X on select streaming, 2X on travel, 1X on everything else",
-                            Name = "Chase Sapphire Preferred"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            BankId = 1,
-                            Description = "3X points on travel, 10X on hotels and car rentals through Chase, 3X on dining, 1X on everything else",
-                            Name = "Chase Sapphire Reserve"
-                        });
                 });
 
             modelBuilder.Entity("CardOptimizer.Models.RewardCategory", b =>
@@ -144,147 +106,6 @@ namespace CardOptimizer.Migrations
                     b.HasIndex("CreditCardId");
 
                     b.ToTable("RewardCategories");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Category = 1,
-                            CreditCardId = 1,
-                            EffectiveEndDate = new DateTime(2026, 3, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EffectiveStartDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IsRotating = true,
-                            Multiplier = 5.0m,
-                            SourceUrl = "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Category = 2,
-                            CreditCardId = 1,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Category = 6,
-                            CreditCardId = 1,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Category = 3,
-                            CreditCardId = 1,
-                            IsRotating = false,
-                            Multiplier = 5.0m
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Category = 8,
-                            CreditCardId = 1,
-                            IsRotating = false,
-                            Multiplier = 1.0m
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Category = 2,
-                            CreditCardId = 2,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 7,
-                            Category = 6,
-                            CreditCardId = 2,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 8,
-                            Category = 3,
-                            CreditCardId = 2,
-                            IsRotating = false,
-                            Multiplier = 5.0m
-                        },
-                        new
-                        {
-                            Id = 9,
-                            Category = 8,
-                            CreditCardId = 2,
-                            IsRotating = false,
-                            Multiplier = 1.5m
-                        },
-                        new
-                        {
-                            Id = 10,
-                            Category = 2,
-                            CreditCardId = 3,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 11,
-                            Category = 1,
-                            CreditCardId = 3,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 12,
-                            Category = 7,
-                            CreditCardId = 3,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 13,
-                            Category = 3,
-                            CreditCardId = 3,
-                            IsRotating = false,
-                            Multiplier = 2.0m
-                        },
-                        new
-                        {
-                            Id = 14,
-                            Category = 8,
-                            CreditCardId = 3,
-                            IsRotating = false,
-                            Multiplier = 1.0m
-                        },
-                        new
-                        {
-                            Id = 15,
-                            Category = 3,
-                            CreditCardId = 4,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 16,
-                            Category = 2,
-                            CreditCardId = 4,
-                            IsRotating = false,
-                            Multiplier = 3.0m
-                        },
-                        new
-                        {
-                            Id = 17,
-                            Category = 8,
-                            CreditCardId = 4,
-                            IsRotating = false,
-                            Multiplier = 1.0m
-                        });
                 });
 
             modelBuilder.Entity("CardOptimizer.Models.CreditCard", b =>

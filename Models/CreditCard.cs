@@ -10,7 +10,7 @@ public class CreditCard
     [MaxLength(200)]
     public string Name { get; set; } = string.Empty;
     
-    [MaxLength(1000)]
+    [MaxLength(4000)]
     public string? Description { get; set; }
     
     public int BankId { get; set; }

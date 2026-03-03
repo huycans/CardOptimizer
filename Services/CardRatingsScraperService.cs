@@ -95,23 +95,50 @@ public class CardRatingsScraperService : ICardScraperService
             var page = await browser.NewPageAsync();
             try
             {
-                progress?.Report($"Loading {url}");
-                await page.GotoAsync(url, new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 60000 });
+                progress?.Report($"[{letter}] Loading base page...");
+                await page.GotoAsync(BaseUrl, new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 60000 });
 
-                // Wait for JS-rendered card blocks
+                // Click the letter tab to trigger AJAX load for this letter
+                progress?.Report($"[{letter}] Clicking letter tab...");
+                var letterLink = await page.QuerySelectorAsync($"a.div_{letter}[href='#div_{letter}']");
+                if (letterLink == null)
+                {
+                    result.Log.Add($"[{letter}] Letter tab link not found on page.");
+                    return result;
+                }
+                await letterLink.ClickAsync();
+
+                // Wait for the loader to appear then disappear
                 try
                 {
-                    await page.WaitForSelectorAsync(".CardDetails", new PageWaitForSelectorOptions { Timeout = 30000 });
+                    await page.WaitForSelectorAsync("#loader .imgLoad", new PageWaitForSelectorOptions
+                    {
+                        State = WaitForSelectorState.Visible,
+                        Timeout = 5000
+                    });
+                    await page.WaitForSelectorAsync("#loader .imgLoad", new PageWaitForSelectorOptions
+                    {
+                        State = WaitForSelectorState.Hidden,
+                        Timeout = 30000
+                    });
                 }
                 catch
                 {
-                    result.Log.Add($"[{letter}] No .CardDetails found — page may not have cards for this letter.");
+                    // Loader may flash too fast to catch — wait for cards directly
+                }
+
+                // Wait for JS-rendered card blocks under this letter's section
+                try
+                {
+                    await page.WaitForSelectorAsync($"#div_{letter} .CardDetails", new PageWaitForSelectorOptions { Timeout = 30000 });
+                }
+                catch
+                {
+                    result.Log.Add($"[{letter}] No .CardDetails found after clicking letter tab.");
                     return result;
                 }
 
                 var cards = await page.QuerySelectorAllAsync($"#div_{letter} .CardDetails");
-                if (cards.Count == 0)
-                    cards = await page.QuerySelectorAllAsync(".CardDetails");
 
                 progress?.Report($"[{letter}] Found {cards.Count} card blocks");
 
