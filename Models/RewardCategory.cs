@@ -22,4 +22,7 @@ public class RewardCategory
     
     [MaxLength(500)]
     public string? SourceUrl { get; set; }
+
+    [MaxLength(200)]
+    public string? MerchantName { get; set; }
 }

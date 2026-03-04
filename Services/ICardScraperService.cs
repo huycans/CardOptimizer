@@ -14,6 +14,7 @@ public class ScrapedReward
 {
     public string Category { get; set; } = string.Empty;
     public decimal Multiplier { get; set; }
+    public string? MerchantName { get; set; }
 }
 
 public class ScrapeResult

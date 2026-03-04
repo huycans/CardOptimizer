@@ -2,12 +2,17 @@ using CardOptimizer.Models;
 
 namespace CardOptimizer.Services;
 
-public class RecommendationResult
+public class RecommendationEntry
 {
-    public CreditCard? BestCard { get; set; }
+    public CreditCard Card { get; set; } = null!;
     public decimal Multiplier { get; set; }
-    public string Explanation { get; set; } = string.Empty;
-    public List<(CreditCard Card, decimal Multiplier)> AlternativeCards { get; set; } = new();
     public bool IsRotating { get; set; }
     public DateTime? EffectiveEndDate { get; set; }
+    public string? MerchantName { get; set; }
+}
+
+public class RecommendationResult
+{
+    public List<RecommendationEntry> RankedCards { get; set; } = new();
+    public string? ErrorMessage { get; set; }
 }

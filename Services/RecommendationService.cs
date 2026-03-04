@@ -16,59 +16,40 @@ public class RecommendationService : IRecommendationService
     public async Task<RecommendationResult> GetBestCardAsync(List<int> userCardIds, PurchaseCategory category)
     {
         if (userCardIds == null || !userCardIds.Any())
-        {
-            return new RecommendationResult
-            {
-                Explanation = "You don't have any cards added. Please add some cards first!"
-            };
-        }
+            return new RecommendationResult { ErrorMessage = "You don't have any cards added. Please add some cards first!" };
 
         var today = DateTime.Today;
 
-        // Get all reward categories for user's cards
         var cardRewards = await _context.RewardCategories
             .Include(rc => rc.CreditCard)
             .ThenInclude(cc => cc.Bank)
             .Where(rc => userCardIds.Contains(rc.CreditCardId))
             .Where(rc => rc.Category == category || rc.Category == PurchaseCategory.General)
-            .Where(rc => !rc.IsRotating || 
+            .Where(rc => !rc.IsRotating ||
                    (rc.EffectiveStartDate <= today && rc.EffectiveEndDate >= today))
             .ToListAsync();
 
         if (!cardRewards.Any())
-        {
-            return new RecommendationResult
-            {
-                Explanation = "None of your cards offer rewards for this category."
-            };
-        }
+            return new RecommendationResult { ErrorMessage = "None of your cards offer rewards for this category." };
 
-        // Group by card and take the best multiplier for each card
-        var cardMultipliers = cardRewards
+        // Per card: pick the best reward row, then rank all cards descending by multiplier
+        var ranked = cardRewards
             .GroupBy(rc => rc.CreditCard)
-            .Select(g => new
+            .Select(g =>
             {
-                Card = g.Key,
-                BestReward = g.OrderByDescending(rc => rc.Multiplier).First()
+                var best = g.OrderByDescending(rc => rc.Multiplier).First();
+                return new RecommendationEntry
+                {
+                    Card = g.Key,
+                    Multiplier = best.Multiplier,
+                    IsRotating = best.IsRotating,
+                    EffectiveEndDate = best.EffectiveEndDate,
+                    MerchantName = best.MerchantName
+                };
             })
-            .OrderByDescending(x => x.BestReward.Multiplier)
+            .OrderByDescending(e => e.Multiplier)
             .ToList();
 
-        var best = cardMultipliers.First();
-        var alternatives = cardMultipliers.Skip(1).Take(2).ToList();
-
-        var explanation = best.BestReward.IsRotating
-            ? $"Use {best.Card.Name} for {best.BestReward.Multiplier}x rewards on {category} (rotating category active until {best.BestReward.EffectiveEndDate:MM/dd/yyyy})"
-            : $"Use {best.Card.Name} for {best.BestReward.Multiplier}x rewards on {category}";
-
-        return new RecommendationResult
-        {
-            BestCard = best.Card,
-            Multiplier = best.BestReward.Multiplier,
-            Explanation = explanation,
-            IsRotating = best.BestReward.IsRotating,
-            EffectiveEndDate = best.BestReward.EffectiveEndDate,
-            AlternativeCards = alternatives.Select(a => (a.Card, a.BestReward.Multiplier)).ToList()
-        };
+        return new RecommendationResult { RankedCards = ranked };
     }
 }

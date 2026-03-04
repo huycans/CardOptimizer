@@ -41,7 +41,7 @@ namespace CardOptimizer.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Banks");
+                    b.ToTable("Banks", (string)null);
                 });
 
             modelBuilder.Entity("CardOptimizer.Models.CreditCard", b =>
@@ -68,7 +68,7 @@ namespace CardOptimizer.Migrations
 
                     b.HasIndex("BankId");
 
-                    b.ToTable("CreditCards");
+                    b.ToTable("CreditCards", (string)null);
                 });
 
             modelBuilder.Entity("CardOptimizer.Models.RewardCategory", b =>
@@ -105,7 +105,7 @@ namespace CardOptimizer.Migrations
 
                     b.HasIndex("CreditCardId");
 
-                    b.ToTable("RewardCategories");
+                    b.ToTable("RewardCategories", (string)null);
                 });
 
             modelBuilder.Entity("CardOptimizer.Models.CreditCard", b =>

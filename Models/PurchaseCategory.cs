@@ -5,10 +5,11 @@ public enum PurchaseCategory
     Gas,
     Grocery,
     Dining,
-    Travel,
+    Flight,        // was Travel (int=3, no DB corruption)
     Entertainment,
     Drugstores,
     Streaming,
     HomeImprovement,
-    General
+    General,
+    Hotel          // new, appended at end (int=9)
 }

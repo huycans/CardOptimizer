@@ -298,6 +298,7 @@ public class CardRatingsScraperService : ICardScraperService
                             Category = category.Value,
                             Multiplier = reward.Multiplier,
                             IsRotating = false,
+                            MerchantName = reward.MerchantName,
                             SourceUrl = data.ReviewUrl
                         });
                     }

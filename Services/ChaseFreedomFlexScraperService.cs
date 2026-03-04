@@ -31,10 +31,10 @@ public class ChaseFreedomFlexScraperService : ISpecializedCardScraperService
         ("drug",          PurchaseCategory.Drugstores),
         ("pharmacy",      PurchaseCategory.Drugstores),
         ("streaming",     PurchaseCategory.Streaming),
-        ("travel",        PurchaseCategory.Travel),
-        ("hotel",         PurchaseCategory.Travel),
-        ("cruise",        PurchaseCategory.Travel),
-        ("airline",       PurchaseCategory.Travel),
+        ("travel",        PurchaseCategory.Flight),
+        ("hotel",         PurchaseCategory.Hotel),
+        ("cruise",        PurchaseCategory.Flight),
+        ("airline",       PurchaseCategory.Flight),
         ("home improvement", PurchaseCategory.HomeImprovement),
         ("amazon",        PurchaseCategory.General),
         ("online",        PurchaseCategory.General),
@@ -57,7 +57,7 @@ public class ChaseFreedomFlexScraperService : ISpecializedCardScraperService
         DateTime? startDate = null;
         DateTime? endDate = null;
         var rotatingCategories = new List<PurchaseCategory>();
-        var staticRewards = new List<(PurchaseCategory Category, decimal Multiplier)>();
+        var staticRewards = new List<(PurchaseCategory Category, decimal Multiplier, string? MerchantName)>();
 
         try
         {
@@ -121,8 +121,8 @@ public class ChaseFreedomFlexScraperService : ISpecializedCardScraperService
 
                 // Use hardcoded static rewards (avoids scraping ambiguity with other Chase cards on the page)
                 staticRewards = GetStaticRewards();
-                foreach (var (cat, mult) in staticRewards)
-                    result.Log.Add($"  Static: {cat} {mult}x");
+                foreach (var (cat, mult, merchant) in staticRewards)
+                    result.Log.Add($"  Static: {cat} {mult}x{(merchant != null ? $" @ {merchant}" : "")}");
             }
             finally
             {
@@ -144,7 +144,7 @@ public class ChaseFreedomFlexScraperService : ISpecializedCardScraperService
         DateTime? startDate,
         DateTime? endDate,
         List<PurchaseCategory> rotatingCategories,
-        List<(PurchaseCategory Category, decimal Multiplier)> staticRewards,
+        List<(PurchaseCategory Category, decimal Multiplier, string? MerchantName)> staticRewards,
         ScrapeResult result,
         IProgress<string>? progress)
     {
@@ -195,7 +195,7 @@ public class ChaseFreedomFlexScraperService : ISpecializedCardScraperService
         var oldStatic = card.RewardCategories.Where(r => !r.IsRotating).ToList();
         db.RewardCategories.RemoveRange(oldStatic);
 
-        foreach (var (cat, mult) in staticRewards)
+        foreach (var (cat, mult, merchant) in staticRewards)
         {
             db.RewardCategories.Add(new RewardCategory
             {
@@ -203,6 +203,7 @@ public class ChaseFreedomFlexScraperService : ISpecializedCardScraperService
                 Category = cat,
                 Multiplier = mult,
                 IsRotating = false,
+                MerchantName = merchant,
                 SourceUrl = PageUrl
             });
         }
@@ -211,14 +212,15 @@ public class ChaseFreedomFlexScraperService : ISpecializedCardScraperService
         result.Updated++;
     }
 
-    // Chase Freedom Flex® static rewards are well-documented and stable — hardcoded to avoid
-    // scraping ambiguity with other Chase card descriptions on the same page.
-    private static List<(PurchaseCategory Category, decimal Multiplier)> GetStaticRewards() =>
+    private static List<(PurchaseCategory Category, decimal Multiplier, string? MerchantName)> GetStaticRewards() =>
     [
-        (PurchaseCategory.Travel,      5.0m),  // on travel purchased through Chase Travel
-        (PurchaseCategory.Dining,      3.0m),  // on dining
-        (PurchaseCategory.Drugstores,  3.0m),  // on drugstore purchases
-        (PurchaseCategory.General,     1.0m),  // on all other purchases
+        (PurchaseCategory.Flight,  5.0m, "Chase Travel"),  // through Chase Travel portal
+        (PurchaseCategory.Hotel,   5.0m, "Chase Travel"),  // through Chase Travel portal
+        (PurchaseCategory.Flight,  1.0m, null),            // all other travel
+        (PurchaseCategory.Hotel,   1.0m, null),            // all other travel
+        (PurchaseCategory.Dining,      3.0m, null),
+        (PurchaseCategory.Drugstores,  3.0m, null),
+        (PurchaseCategory.General,     1.0m, null),
     ];
 
     private static PurchaseCategory? MapCategory(string label)

@@ -44,41 +44,50 @@
                 {
                     <div class="card shadow mt-4">
                         <div class="card-body">
-                            @if (Model.Result.BestCard != null)
+                            @if (Model.Result.ErrorMessage != null)
                             {
-                                <h3 class="text-success mb-3">✓ Best Card to Use</h3>
-                                <div class="alert alert-success">
-                                    <h4>@Model.Result.BestCard.Name</h4>
-                                    <p class="mb-0"><strong>@Model.Result.Multiplier x</strong> rewards</p>
-                                    <small>@Model.Result.BestCard.Bank.Name</small>
-                                    @if (Model.Result.IsRotating && Model.Result.EffectiveEndDate.HasValue)
-                                    {
-                                        <div class="mt-2">
-                                            <span class="badge bg-warning text-dark">🔄 Rotating category</span>
-                                            <small class="ms-2 text-muted">Valid until @Model.Result.EffectiveEndDate.Value.ToString("MMMM d, yyyy")</small>
-                                        </div>
-                                    }
+                                <div class="alert alert-warning mb-0">
+                                    <p class="mb-0">@Model.Result.ErrorMessage</p>
                                 </div>
-                                <p class="lead">@Model.Result.Explanation</p>
-
-                                @if (Model.Result.AlternativeCards.Any())
-                                {
-                                    <hr />
-                                    <h5>Alternative Options:</h5>
-                                    <ul class="list-group">
-                                        @foreach (var alt in Model.Result.AlternativeCards)
-                                        {
-                                            <li class="list-group-item">
-                                                <strong>@alt.Card.Name</strong> - @alt.Multiplier x rewards
-                                            </li>
-                                        }
-                                    </ul>
-                                }
                             }
                             else
                             {
-                                <div class="alert alert-warning">
-                                    <p class="mb-0">@Model.Result.Explanation</p>
+                                <h5 class="mb-3">💳 Cards ranked by reward for <strong>@Model.SelectedCategory</strong></h5>
+                                <div class="list-group">
+                                    @for (int i = 0; i < Model.Result.RankedCards.Count; i++)
+                                    {
+                                        var entry = Model.Result.RankedCards[i];
+                                        var isTop = i == 0;
+                                        <div class="list-group-item @(isTop ? "list-group-item-success border-success" : "")">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        @if (isTop)
+                                                        {
+                                                            <span class="badge bg-success">⭐ Best</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-secondary">#@(i + 1)</span>
+                                                        }
+                                                        <strong>@entry.Card.Name</strong>
+                                                        <small class="text-muted">@entry.Card.Bank.Name</small>
+                                                    </div>
+                                                    <div class="d-flex flex-wrap gap-2 mt-2">
+                                                        @if (entry.MerchantName != null)
+                                                        {
+                                                            <span class="badge bg-info text-dark">🏪 Only at @entry.MerchantName</span>
+                                                        }
+                                                        @if (entry.IsRotating && entry.EffectiveEndDate.HasValue)
+                                                        {
+                                                            <span class="badge bg-warning text-dark">🔄 Rotating — until @entry.EffectiveEndDate.Value.ToString("MMM d, yyyy")</span>
+                                                        }
+                                                    </div>
+                                                </div>
+                                                <span class="fs-3 fw-bold @(isTop ? "text-success" : "text-secondary") ms-3">@entry.Multiplier x</span>
+                                            </div>
+                                        </div>
+                                    }
                                 </div>
                             }
                         </div>
