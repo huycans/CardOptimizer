@@ -1,0 +1,83 @@
+@page
+@model CardOptimizer.Pages.Admin.IssuerScrapeModel
+@{
+    ViewData["Title"] = "Scrape by Issuer";
+}
+
+<div class="container mt-4">
+    <h1><i class="bi bi-bank"></i> Scrape by Issuer</h1>
+    <p class="text-muted">Fetches all cards from each bank's dedicated catalogue page on CardRatings.com. Automatically clicks "See More" until all cards are loaded.</p>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Issuers</h5>
+            <form method="post" asp-page-handler="ScrapeAll">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-cloud-download"></i> Scrape All Issuers
+                </button>
+            </form>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Bank</th>
+                        <th>URL</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var issuer in Model.Issuers)
+                    {
+                        <tr>
+                            <td><strong>@issuer.Name</strong></td>
+                            <td><a href="@issuer.Url" target="_blank" class="text-muted small">@issuer.Url</a></td>
+                            <td>
+                                <form method="post" asp-page-handler="ScrapeIssuer">
+                                    <input type="hidden" name="issuerName" value="@issuer.Name" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Scrape</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Result != null)
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Result</h5>
+                <span>
+                    <span class="badge bg-success">+@Model.Result.Added added</span>
+                    <span class="badge bg-primary">@Model.Result.Updated updated</span>
+                    <span class="badge bg-secondary">@Model.Result.Skipped skipped</span>
+                    @if (Model.Result.Errors.Any())
+                    {
+                        <span class="badge bg-danger">@Model.Result.Errors.Count errors</span>
+                    }
+                </span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Result.Errors.Any())
+                {
+                    <div class="p-3 border-bottom">
+                        <h6 class="text-danger">Errors</h6>
+                        <ul class="mb-0 small text-danger">
+                            @foreach (var err in Model.Result.Errors)
+                            {
+                                <li>@err</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                <div class="p-3">
+                    <h6>Log</h6>
+                    <pre class="small bg-light p-2 rounded" style="max-height:400px;overflow-y:auto">@string.Join("\n", Model.Result.Log)</pre>
+                </div>
+            </div>
+        </div>
+    }
+</div>

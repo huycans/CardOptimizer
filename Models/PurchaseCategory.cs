@@ -7,7 +7,6 @@ public enum PurchaseCategory
     Dining,
     Travel,
     Entertainment,
-    Online,
     Drugstores,
     Streaming,
     HomeImprovement,

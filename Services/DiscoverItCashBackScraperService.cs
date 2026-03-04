@@ -43,9 +43,9 @@ public class DiscoverItCashBackScraperService : ISpecializedCardScraperService
         ("pharmacy",       PurchaseCategory.Drugstores),
         ("travel",         PurchaseCategory.Travel),
         ("hotel",          PurchaseCategory.Travel),
-        ("paypal",         PurchaseCategory.Online),
-        ("amazon",         PurchaseCategory.Online),
-        ("online",         PurchaseCategory.Online),
+        ("paypal",         PurchaseCategory.General),
+        ("amazon",         PurchaseCategory.General),
+        ("online",         PurchaseCategory.General),
         ("home improvement", PurchaseCategory.HomeImprovement),
     };
 

@@ -36,8 +36,8 @@ public class ChaseFreedomFlexScraperService : ISpecializedCardScraperService
         ("cruise",        PurchaseCategory.Travel),
         ("airline",       PurchaseCategory.Travel),
         ("home improvement", PurchaseCategory.HomeImprovement),
-        ("amazon",        PurchaseCategory.Online),
-        ("online",        PurchaseCategory.Online),
+        ("amazon",        PurchaseCategory.General),
+        ("online",        PurchaseCategory.General),
     };
 
     private readonly IDbContextFactory<ApplicationDbContext> _dbFactory;

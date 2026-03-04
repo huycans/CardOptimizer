@@ -18,6 +18,9 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IRecommendationService, RecommendationService>();
 builder.Services.AddSingleton<RewardParserService>();
 builder.Services.AddScoped<ICardScraperService, CardRatingsScraperService>();
+builder.Services.AddScoped<IIssuerCardScraperService, CardRatingsIssuerScraperService>();
+builder.Services.AddScoped<ISpecializedCardScraperService, DiscoverItCashBackScraperService>();
+builder.Services.AddScoped<ISpecializedCardScraperService, ChaseFreedomFlexScraperService>();
 
 // Add session support
 builder.Services.AddDistributedMemoryCache();

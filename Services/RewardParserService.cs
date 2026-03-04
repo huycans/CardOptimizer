@@ -13,10 +13,9 @@ public class RewardParserService
         (new[] { "dining", "restaurant", "food delivery", "eat" }, PurchaseCategory.Dining),
         (new[] { "travel", "hotel", "airline", "flight", "airport", "car rental", "cruise", "transit" }, PurchaseCategory.Travel),
         (new[] { "entertainment", "concert", "theme park", "sporting event" }, PurchaseCategory.Entertainment),
-        (new[] { "online shopping", "online purchase", "online retail", "amazon", "internet" }, PurchaseCategory.Online),
         (new[] { "drugstore", "pharmacy", "drug store" }, PurchaseCategory.Drugstores),
         (new[] { "streaming", "subscription", "netflix", "hulu", "spotify" }, PurchaseCategory.Streaming),
-        (new[] { "everything else", "all other", "all purchase", "all spend", "every purchase", "everywhere" }, PurchaseCategory.General),
+        (new[] { "everything else", "all other", "all purchase", "all spend", "every purchase", "everywhere", "on purchases", "cash rewards on purchases", "cash back on purchases" }, PurchaseCategory.General),
     };
 
     public List<ScrapedReward> ParseRewards(string description)
@@ -36,7 +35,7 @@ public class RewardParserService
 
             // Get surrounding context (~80 chars after the multiplier) to identify category
             int contextStart = Math.Max(0, match.Index - 10);
-            int contextEnd = Math.Min(lower.Length, match.Index + match.Length + 100);
+            int contextEnd = Math.Min(lower.Length, match.Index + match.Length + 150);
             string context = lower.Substring(contextStart, contextEnd - contextStart);
 
             var category = DetectCategory(context);
