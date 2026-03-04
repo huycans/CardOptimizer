@@ -93,7 +93,31 @@
 </div>
 
 @section Scripts {
+    <form id="restoreForm" method="post" asp-page-handler="RestoreFromLocalStorage" style="display:none">
+        <input type="hidden" id="restoreIds" name="restoredIds" />
+    </form>
+
     <script>
+        const LS_KEY = 'cardoptimizer_cards';
+        const serverIds = @System.Text.Json.JsonSerializer.Serialize(Model.UserCards.Select(c => c.Id).ToList());
+
+        // Server has cards → always sync to localStorage (keeps it fresh)
+        if (serverIds.length > 0) {
+            localStorage.setItem(LS_KEY, JSON.stringify(serverIds));
+        } else {
+            // Session empty → try to restore from localStorage
+            const saved = localStorage.getItem(LS_KEY);
+            if (saved) {
+                try {
+                    const ids = JSON.parse(saved);
+                    if (Array.isArray(ids) && ids.length > 0) {
+                        document.getElementById('restoreIds').value = JSON.stringify(ids);
+                        document.getElementById('restoreForm').submit();
+                    }
+                } catch (e) { localStorage.removeItem(LS_KEY); }
+            }
+        }
+
         function filterCards() {
             var bankId = document.getElementById('bankSelect').value;
             var cardSelect = document.getElementById('cardSelect');

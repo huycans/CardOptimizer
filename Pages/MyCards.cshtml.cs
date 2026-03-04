@@ -51,6 +51,25 @@ public class MyCardsModel : PageModel
         return RedirectToPage();
     }
 
+    public async Task<IActionResult> OnPostRestoreFromLocalStorageAsync([FromForm] string restoredIds)
+    {
+        if (string.IsNullOrWhiteSpace(restoredIds)) return RedirectToPage();
+
+        try
+        {
+            var ids = System.Text.Json.JsonSerializer.Deserialize<List<int>>(restoredIds) ?? new List<int>();
+            // Validate IDs exist in DB
+            var validIds = await _context.CreditCards
+                .Where(c => ids.Contains(c.Id))
+                .Select(c => c.Id)
+                .ToListAsync();
+            HttpContext.Session.SetObject("UserCards", validIds);
+        }
+        catch { /* ignore malformed data */ }
+
+        return RedirectToPage();
+    }
+
     public async Task<IActionResult> OnPostRemoveCardAsync(int cardId)
     {
         var userCardIds = HttpContext.Session.GetObject<List<int>>("UserCards") ?? new List<int>();
