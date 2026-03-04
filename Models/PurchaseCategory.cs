@@ -10,5 +10,6 @@ public enum PurchaseCategory
     Online,
     Drugstores,
     Streaming,
+    HomeImprovement,
     General
 }

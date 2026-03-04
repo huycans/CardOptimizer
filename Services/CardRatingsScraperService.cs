@@ -93,6 +93,13 @@ public class CardRatingsScraperService : ICardScraperService
             using var playwright = await Playwright.CreateAsync();
             await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
             var page = await browser.NewPageAsync();
+            await page.RouteAsync("**/*", route =>
+            {
+                var type = route.Request.ResourceType;
+                if (type is "image" or "media" or "font" or "stylesheet")
+                    return route.AbortAsync();
+                return route.ContinueAsync();
+            });
             try
             {
                 progress?.Report($"[{letter}] Loading base page...");

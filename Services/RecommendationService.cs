@@ -66,6 +66,8 @@ public class RecommendationService : IRecommendationService
             BestCard = best.Card,
             Multiplier = best.BestReward.Multiplier,
             Explanation = explanation,
+            IsRotating = best.BestReward.IsRotating,
+            EffectiveEndDate = best.BestReward.EffectiveEndDate,
             AlternativeCards = alternatives.Select(a => (a.Card, a.BestReward.Multiplier)).ToList()
         };
     }

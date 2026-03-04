@@ -51,6 +51,13 @@
                                     <h4>@Model.Result.BestCard.Name</h4>
                                     <p class="mb-0"><strong>@Model.Result.Multiplier x</strong> rewards</p>
                                     <small>@Model.Result.BestCard.Bank.Name</small>
+                                    @if (Model.Result.IsRotating && Model.Result.EffectiveEndDate.HasValue)
+                                    {
+                                        <div class="mt-2">
+                                            <span class="badge bg-warning text-dark">🔄 Rotating category</span>
+                                            <small class="ms-2 text-muted">Valid until @Model.Result.EffectiveEndDate.Value.ToString("MMMM d, yyyy")</small>
+                                        </div>
+                                    }
                                 </div>
                                 <p class="lead">@Model.Result.Explanation</p>
 
